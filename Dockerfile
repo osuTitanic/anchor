@@ -50,7 +50,9 @@ COPY . .
 RUN python -m compileall -q /opt/venv/lib/python3.14t/site-packages app main.py
 
 RUN mkdir -p /bancho/.data && \
-    chown sailor:sailor /bancho/.data
+    mkdir -p /bancho/logs/ && \
+    chown sailor:sailor /bancho/.data && \
+    chown sailor:sailor /bancho/logs/
 
 USER sailor:sailor
 
