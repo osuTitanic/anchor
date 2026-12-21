@@ -1,7 +1,7 @@
 psycopg[c]==3.3.10
 sqlalchemy==2.1.10
 twisted==26.10.0
-redis==8.2.0
+redis==8.2.1
 requests==2.34.2
 boto3<2
 pytz==2026.6
