@@ -39,8 +39,8 @@ events = EventQueue(
     name='bancho:events',
     connection=redis
 )
-beatmaps = BeatmapResources(storage, redis)
 storage = Storage(config, redis)
+beatmaps = BeatmapResources(storage, redis)
 
 logger = logging.getLogger('bancho')
 startup_time = time.time()
