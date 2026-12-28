@@ -110,13 +110,13 @@ def create_match(client: OsuClient, bancho_match: Match):
     # Limit match name
     match.name = match.name[:128]
 
+    for index, slot in enumerate(bancho_match.slots[:len(match.slots)]):
+        match.slots[index].status = slot.status
+
     if not session.matches.append(match):
         client.logger.warning('Failed to append match to collection')
         client.enqueue_packet(PacketType.BanchoMatchJoinFail)
         return
-
-    for index, slot in enumerate(bancho_match.slots):
-        match.slots[index].status = slot.status
 
     match.logger = logging.getLogger(f'multi_{match.id}')
     match.chat = MultiplayerChannel(match)
