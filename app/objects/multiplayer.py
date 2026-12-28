@@ -156,6 +156,7 @@ class Match:
 
         self.logger = logging.getLogger(f'multi_{self.id}')
         self.last_activity = time.time()
+        self.is_closing = False
 
     @classmethod
     def from_bancho_match(cls, match: bMatch, host: "OsuClient"):
@@ -689,8 +690,6 @@ class Match:
         if player in self.players:
             self.kick_player(player)
 
-        self.close_if_empty()
-
     def unban_player(self, player: "OsuClient"):
         self.banned_players.discard(player.id)
 
@@ -718,24 +717,23 @@ class Match:
                 # Transfer to any other player in the match
                 self.set_next_host()
 
+        if self.is_closing:
+            return
+
         self.logger.info(f'{player.name} was kicked from the match')
         self.update()
 
-        if not self.db_match:
-            return
+        if self.db_match and matches.exists(self.db_match.id):
+            events.create(
+                self.db_match.id,
+                type=EventType.Kick,
+                data={
+                    'user_id': player.id,
+                    'name': player.name
+                }
+            )
 
-        if not matches.exists(self.db_match.id):
-            # Match was already closed
-            return
-
-        events.create(
-            self.db_match.id,
-            type=EventType.Kick,
-            data={
-                'user_id': player.id,
-                'name': player.name
-            }
-        )
+        self.close_if_empty()
 
     def set_slot_size(self, size: int, update: bool = True):
         size = max(1, min(size, len(self.slots)))
@@ -794,6 +792,9 @@ class Match:
         self.update()
 
     def close_if_empty(self) -> bool:
+        if self.is_closing:
+            return True
+
         is_empty = all(slot.empty for slot in self.slots)
 
         if is_empty and not self.persistent:
@@ -803,6 +804,8 @@ class Match:
         return False
 
     def close(self):
+        self.is_closing = True
+
         # Shutdown pending match timers
         self.starting = None
         self.countdown = None
