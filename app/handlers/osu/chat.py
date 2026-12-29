@@ -165,6 +165,12 @@ def send_private_message(sender: OsuClient, message: Message):
         # Limit message size
         message.content = message.content[:497] + '... (truncated)'
 
+    if message.content.startswith('betasharp-join-v1 '):
+        # Hide this message sent automatically by Digital Client
+        if client := session.players.by_id_osu(target.id):
+            client.enqueue_message(message.content, sender, sender.name)
+        return
+
     sender.logger.info(
         f'[PM -> {target.name}]: {message.content}'
     )
