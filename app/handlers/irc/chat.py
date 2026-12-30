@@ -1,6 +1,7 @@
 
 from twisted.words.protocols import irc
 from app.handlers.irc.decorators import *
+from app.helpers import is_ignored_message
 from app.common.database import messages
 from app.clients.irc import IrcClient
 from app.common import officer
@@ -252,6 +253,9 @@ def handle_privmsg_command(
             sender,
             sender.name
         )
+
+    if is_ignored_message(message):
+        return
 
     session.tasks.do_later(
         messages.create_private,

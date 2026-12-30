@@ -1,6 +1,7 @@
 
 from app.common.database.repositories import wrapper, messages
 from app.objects.channel import Channel, MultiplayerChannel
+from app.helpers import is_ignored_message
 from app.clients.osu import OsuClient
 from app.common import officer
 from app import session
@@ -164,7 +165,6 @@ def send_private_message(sender: OsuClient, message: Message):
     if len(message.content) > 512:
         # Limit message size
         message.content = message.content[:497] + '... (truncated)'
-
     sender.logger.info(
         f'[PM -> {target.name}]: {message.content}'
     )
@@ -184,6 +184,9 @@ def send_private_message(sender: OsuClient, message: Message):
             sender,
             sender.name
         )
+
+    if is_ignored_message(message.content):
+        return
 
     # If the target supports the /osu-markasread.php endpoint,
     # we mark the message as unread in the database, since
