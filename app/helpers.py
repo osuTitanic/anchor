@@ -1,6 +1,15 @@
 
+from app.common.config import config_instance as config
 from typing import Any, Iterable
 from chio import PacketType
+
+def is_ignored_message(content: str) -> bool:
+    """Check if a message matches any configured ignored message prefix."""
+    return any(
+        content.startswith(prefix)
+        for prefix in config.IGNORED_MESSAGE_PREFIXES
+        if prefix
+    )
 
 def enqueue_packet_cached(clients: Iterable[Any], packet: PacketType, *args) -> None:
     """Encode one packet per BanchoIO version and enqueue it to all clients."""
