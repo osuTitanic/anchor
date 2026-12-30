@@ -9,12 +9,12 @@ from .common.storage import Storage
 from .common.config import Config
 from .tasks import Tasks
 
+from redis import BlockingConnectionPool, Redis
 from typing import Callable, Dict, TYPE_CHECKING
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from requests import Session
 from chio import PacketType
-from redis import Redis
 
 if TYPE_CHECKING:
     from .banchobot import BanchoBot
@@ -24,18 +24,22 @@ import time
 
 config = Config()
 database = Postgres(config)
-storage = Storage(config)
 
 redis = Redis(
-    host=config.REDIS_HOST,
-    port=config.REDIS_PORT,
-    password=config.REDIS_PASS,
-    decode_responses=False
+    connection_pool=BlockingConnectionPool(
+        host=config.REDIS_HOST,
+        port=config.REDIS_PORT,
+        password=config.REDIS_PASS,
+        decode_responses=False,
+        max_connections=config.REDIS_POOL_SIZE,
+        timeout=config.REDIS_POOL_TIMEOUT
+    )
 )
 events = EventQueue(
     name='bancho:events',
     connection=redis
 )
+storage = Storage(config, redis)
 beatmaps = BeatmapResources(storage, redis)
 
 logger = logging.getLogger('bancho')
